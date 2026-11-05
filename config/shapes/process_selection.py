@@ -174,6 +174,8 @@ def MC_base_process_selection(channel, era, vs_jet_wp="Tight", vs_ele_wp="VVLoos
                     )
         elif era == "2016postVFP" or era == "2016preVFP":
             trgweight = ("trg_wgt_single_mu22", "trgweight")
+        elif era == "2024":
+            trgweight = ("(pt_1 > 26) * trg_wgt_single_mu24", "trgweight")
     elif channel == "ee":
         isoweight = ("iso_wgt_ele_1 * iso_wgt_ele_2", "isoweight")
         idweight = ("id_wgt_ele_1 * id_wgt_ele_2", "idweight")
@@ -281,7 +283,7 @@ def DY_process_selection(channel, era, vs_jet_wp="Tight", vs_ele_wp="VVLoose", v
                     "crossSectionPerEventWeight",
                 ) if not use_stitching else dy_stitching_weight(era)
             ),
-            # ("ZPtMassReweightWeight", "zPtReweightWeight"), #DY uses DYNLO files sometimes instead of using the NLO functions, then this is not needed!
+            ("zPtReweightWeight", "zPtReweightWeight"), #DY uses DYNLO files sometimes instead of using the NLO functions, then this is not needed!
         ]
     )
     return Selection(name="DY", weights=DY_process_weights)
@@ -684,7 +686,16 @@ def ZTT_embedded_process_selection(channel, era, apply_wps, vs_jet_wp="Tight", v
             ]
         )
     elif "mm" in channel:
-        if era == "2017" or era == "2018":
+        if era == "2024":
+            ztt_embedded_weights.extend(
+                [
+                    ("(gen_match_1==2 && gen_match_2==2)", "emb_gen_match"),
+                    ("iso_wgt_mu_1 * iso_wgt_mu_2", "isoweight"),
+                    ("id_wgt_mu_1 * id_wgt_mu_2", "idweight"),
+                    ("((pt_1>=25) * trg_wgt_single_mu24)", "trgweight"),
+                ]
+            )
+        elif era == "2017" or era == "2018":
             ztt_embedded_weights.extend(
                 [
                     # TODO trigger weights for em

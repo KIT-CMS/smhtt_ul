@@ -5,11 +5,11 @@ set -e
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 cd "$SCRIPT_DIR"
 
-CHANNELS="mm,mt"
+CHANNELS="mt"
 ERA="2024"
-NTUPLETAG="tauid_2024C_mt_all_revised_v2"
-TAG="Second_try_Run3_2024C"
-BIN_TAG="Second_try_Run3_2024C"
+NTUPLETAG="tauid_2024C_mt_all_revised_v3"
+TAG="Third_try_Run3_2024C"
+BIN_TAG="Third_try_Run3_2024C"
 WP="Tight"
 WP_VSe="VVLoose"
 WP_VSmu="Tight"
@@ -26,9 +26,9 @@ exec bash tau_id_es_measurement/emb_tau_id_sfs_ul.sh \
     "$WP" \
     "$WP_VSe" \
     "$WP_VSmu" \
-    0.0 \
-    0.0 \
+    20.0 \
+    -20.0 \
     None_ext_up \
     None_ext_down \
     "$BIN_TAG" \
-    0.1
+    1.0

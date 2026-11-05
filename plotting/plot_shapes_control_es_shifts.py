@@ -283,6 +283,14 @@ def main(info):
         if not args.embedding:
             bkg_processes = ["ZL", "QCD","W", "VVL", "TTL", "STL"]
         elif args.embedding:
+            # --embedding waehlt EMB im Plot, nicht automatisch die QCD-Schaetzung.
+            # --do-qcd erzeugt beide Schaetzungen aus gleichgeladenen Daten (SS).
+            # Plotname "QCD" liest ROOT-"QCDMC": Daten_SS - (ZL+W+VVL+TTL)_SS.
+            # Plotname "QCDEMB" liest ROOT-"QCD": Daten_SS - (EMB+W)_SS.
+            # Fuer die Embedding-basierte Subtraktion unten "QCD" durch "QCDEMB"
+            # ersetzen. Auch dann stammt QCD aus Daten; Embedding liefert die
+            # abzuziehenden Nicht-QCD-Beitraege, nicht den QCD-Untergrund selbst.
+            # do_estimations.py uebertraegt beide mm-Schaetzungen mit R_OS/SS=1.
             bkg_processes = [
                 "QCD", "W", "EMB"
             ]

@@ -485,8 +485,8 @@ tau_es_1prong = [
 ]
 
 tau_es_1prong1pizero = [
-    ReplaceVariable("CMS_scale_t_dm1_EraUp", "tauEsDM0Up"),
-    ReplaceVariable("CMS_scale_t_dm1_EraDown", "tauEsDM0Down"),
+    ReplaceVariable("CMS_scale_t_dm1_EraUp", "tauEsDM1Up"),
+    ReplaceVariable("CMS_scale_t_dm1_EraDown", "tauEsDM1Down"),
 ]
 
 emb_tau_es_3prong = [
@@ -505,8 +505,8 @@ emb_tau_es_1prong = [
 ]
 
 emb_tau_es_1prong1pizero = [
-    ReplaceVariable("CMS_scale_t_emb_dm1_EraUp", "tauEsDM0Up"),
-    ReplaceVariable("CMS_scale_t_emb_dm1_EraDown", "tauEsDM0Down"),
+    ReplaceVariable("CMS_scale_t_emb_dm1_EraUp", "tauEsDM1Up"),
+    ReplaceVariable("CMS_scale_t_emb_dm1_EraDown", "tauEsDM1Down"),
 ]
 
 
@@ -706,7 +706,7 @@ tau_id_eff_lt = [
     for shift in SHIFT_DIRECTIONS
     for name, variation in [
         (f"CMS_eff_t_dm0_Era{shift}", f"vsJetTauDM0{shift}"),
-        (f"CMS_eff_t_dm1_Era{shift}", f"vsJetTauDM0{shift}"),
+        (f"CMS_eff_t_dm1_Era{shift}", f"vsJetTauDM1{shift}"),
         (f"CMS_eff_t_dm10_Era{shift}", f"vsJetTauDM10{shift}"),
         (f"CMS_eff_t_dm11_Era{shift}", f"vsJetTauDM11{shift}"),
     ]
@@ -716,7 +716,7 @@ emb_tau_id_eff_lt = [
     for shift in SHIFT_DIRECTIONS
     for name, variation in [
         (f"CMS_eff_t_emb_dm0_Era{shift}", f"vsJetTauDM0{shift}"),
-        (f"CMS_eff_t_emb_dm1_Era{shift}", f"vsJetTauDM0{shift}"),
+        (f"CMS_eff_t_emb_dm1_Era{shift}", f"vsJetTauDM1{shift}"),
         (f"CMS_eff_t_emb_dm10_Era{shift}", f"vsJetTauDM10{shift}"),
         (f"CMS_eff_t_emb_dm11_Era{shift}", f"vsJetTauDM11{shift}"),
     ]
@@ -729,7 +729,7 @@ emb_tau_id_eff_lt_corr = [
     for shift in SHIFT_DIRECTIONS
     for name, variation in [
         (f"CMS_eff_t_dm0_Era{shift}", f"vsJetTauDM0{shift}"),
-        (f"CMS_eff_t_dm1_Era{shift}", f"vsJetTauDM0{shift}"),
+        (f"CMS_eff_t_dm1_Era{shift}", f"vsJetTauDM1{shift}"),
         (f"CMS_eff_t_dm10_Era{shift}", f"vsJetTauDM10{shift}"),
         (f"CMS_eff_t_dm11_Era{shift}", f"vsJetTauDM11{shift}"),
     ]

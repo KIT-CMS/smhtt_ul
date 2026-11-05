@@ -50,25 +50,6 @@ all_categories=("DM0" "DM1" "DM1011" \
 "DM0_PT20_40" "DM1_PT20_40" "DM1011_PT20_40" \
 "DM0_PT40_200" "DM1_PT40_200" "DM1011_PT40_200")
 
-# # Generates es_shifts from {ES_down} to ${ES_up} in 0.1 steps:
-# es_shifts=()
-# ES_up_int=$(printf "%.0f" "$(echo "${ES_up}*10" | bc -l)")
-# ES_down_int=$(printf "%.0f" "$(echo "${ES_down}*10" | bc -l)")
-# for i in $(seq ${ES_down_int} ${ES_up_int}); do
-#     shift_val=$(printf "%.1f" "$(echo "${i} / 10" | bc -l)")
-#     if [[ $shift_val == "0.0" ]]; then
-#         es_shifts+=("EMB")  # Replace emb0p0 with EMB
-#     elif [[ $shift_val == -* ]]; then
-#         # Remove minus and replace the dot with "p"
-#         formatted=${shift_val#-}
-#         formatted=${formatted/./p}
-#         es_shifts+=("embminus${formatted}")
-#     else
-#         formatted=${shift_val/./p}
-#         es_shifts+=("emb${formatted}")
-#     fi
-# done
-# echo "${es_shifts[@]}"
 
 # Read out yaml file:
 get_yaml_vals() {
@@ -129,10 +110,14 @@ echo "##########################################################################
 if [[ $MODE == "CONTROL" ]]; then
     source utils/setup_root.sh
     #all_categories=("DM0_PT20_40" "Inclusive")
-    CHANNELS=('mt')
     for CHANNEL in "${CHANNELS[@]}"
     do
         source utils/setup_shapes.sh ${CHANNEL} ${ERA} ${NTUPLETAG} ${TAG} ${MODE} ${WP} ${WP_VSe}
+        SHAPE_ARGS=(--special-analysis TauID_ES)
+
+        if [[ "${CHANNEL}" == "mm" ]]; then
+            SHAPE_ARGS=()
+        fi
         #### Shape production:
         # Use "shapes_rootfile_ctrl" for ctrl shapes or "shapes_rootfile" for full shape production
         # Alsoremove --skip-systematic-variations in full shape production !!!
@@ -149,15 +134,24 @@ if [[ $MODE == "CONTROL" ]]; then
             --control-plot-set "${VARIABLES}" \
             --output-file "${shapes_rootfile_ctrl}" \
             --validation-tag "${TAG}" --binning-tag "${BIN_TAG}" \
-            --special-analysis TauID_ES \
+            "${SHAPE_ARGS[@]}" \
             --tes_precision "${TES_precision}" \
             --es-up "${ES_up}" --es-down "${ES_down}" \
             --xrootd
             # \ --apply-tauid --control-plot-set ${VARIABLES}
         # #### SSOS estimations:
-        # if [[ $CHANNEL == "mm" ]]; then
-        #     python shapes/do_estimations.py -e ${ERA} -i ${shapes_rootfile} --do-qcd -s TauID_ES
-        # fi
+        if [[ "${CHANNEL}" == "mm" ]]; then
+            python shapes/do_estimations.py \
+                -e "${ERA}" -i "${shapes_rootfile_ctrl}" --do-qcd
+
+            python3 plotting/plot_shapes_control_es_shifts.py \
+                -l --era "Run${ERA}" \
+                --input "${shapes_rootfile_ctrl}" \
+                --variables "${VARIABLES}" --channels "${CHANNEL}" \
+                --category control_region --tag "${TAG}" \
+                --vs-jet-wp "${WP}" --vs-ele-wp "${WP_VSe}" \
+                --embedding
+        fi
         if [[ $CHANNEL != "mm" ]]; then
             python shapes/do_estimations.py -e ${ERA} -i ${shapes_rootfile_ctrl} --do-qcd --tes_precision ${TES_precision} --es-up ${ES_up} --es-down ${ES_down} --s TauID_ES #--do-emb-tt
             
@@ -190,164 +184,6 @@ fi
 
 ####################bis hierhin mal machen 
 
-
-
-
-
-
-### No xrootD atm! Change in submit file when using dCache again !!!
-if [[ $MODE == "CONDOR" ]]; then
-    source utils/setup_root.sh
-    for CHANNEL in "${CHANNELS[@]}"
-    do
-        source utils/setup_shapes.sh ${CHANNEL} ${ERA} ${NTUPLETAG} ${TAG} ${MODE} ${WP} ${WP_VSe}
-        if [ ! -d "${CONDOR_OUTPUT}" ]; then
-            mkdir -p ${CONDOR_OUTPUT}
-        fi
-        if [ ! -d "${CONDOR_GRAPHS}" ]; then
-            mkdir -p ${CONDOR_GRAPHS}
-        fi
-        echo "[INFO] Running on Condor"
-        echo "[INFO] Condor output folder: ${CONDOR_OUTPUT}"
-        bash submit/submit_shape_production_tauid_es.sh ${ERA} ${CHANNEL} \
-        "singlegraph" ${TAG} 0 ${NTUPLETAG} ${CONDOR_GRAPHS} ${CONDOR_OUTPUT} "TauID_ES" ${WP} ${WP_VSe} ${WP_VSmu} ${ES_up} ${ES_down} ${BIN_TAG} ${TES_precision}
-        echo "[INFO] Jobs submitted"
-    done
-fi
-
-if [[ $MODE == "CONDOR_REMNANTS" ]]; then
-    CHANNEL=('mt')
-    source utils/setup_shapes.sh ${CHANNEL} ${ERA} ${NTUPLETAG} ${TAG} ${MODE} ${WP} ${WP_VSe}
-    source utils/setup_ul_samples.sh ${NTUPLETAG} ${ERA}
-    source utils/setup_root.sh
-    echo ${CONDOR_OUTPUT}
-    python submit/single_graph_job.py --input ${CONDOR_OUTPUT}/analysis_unit_graphs-${ERA}-${CHANNEL}-${TAG}.pkl --graph-number 80 --num-threads 4
-fi
-
-if [[ $MODE == "EXTENSIONS_CONDOR" ]]; then
-    source utils/setup_root.sh
-    echo "##############################################################################################"
-    echo "#      Moving extensions to the new output folder including the extension shapes             #"
-    echo "##############################################################################################"
-    ORIG_DIR=$(pwd)
-    for CHANNEL in "${CHANNELS[@]}"
-    do
-        source utils/setup_shapes.sh ${CHANNEL} ${ERA} ${NTUPLETAG} ${TAG} ${MODE} ${WP} ${WP_VSe}
-        dest_dir="output/condor_shapes/analysis_unit_graphs-${ERA}-${CHANNEL}-${TAG}_extended"
-        base_name="analysis_unit_graphs-${ERA}-${CHANNEL}-${TAG}_extended"
-        echo "This is the new TAG the full shapes will be associated with further on: ${TAG}_extended"
-        if [[ ${CHANNEL} == "mm" ]]; then
-            mkdir -p "${dest_dir}"
-            cp ${CONDOR_OUTPUT}/../analysis_unit_graphs-${ERA}-${CHANNEL}-${TAG}/*.root "${dest_dir}"/
-            cd "${dest_dir}" || { echo "Cannot change to directory ${dest_dir}"; exit 1; }
-            counter=0
-            # Loop through all files
-            for file in *; do
-                # Skip if not a file
-                if [ ! -f "$file" ]; then
-                    continue
-                fi
-                # Get file extension (if any)
-                ext="${file##*.}"
-                if [[ "$file" != *.* ]]; then
-                    new_file="${base_name}-${counter}"
-                else
-                    new_file="${base_name}-${counter}.${ext}"
-                fi
-                echo "Renaming $file to $new_file"
-                mv "$file" "$new_file"
-                counter=$((counter + 1))
-            done
-            cd "${ORIG_DIR}"
-        else
-            src1="output/condor_shapes/analysis_unit_graphs-${ERA}-${CHANNEL}-${TAG}"
-            src2="output/condor_shapes/analysis_unit_graphs-${ERA}-${CHANNEL}-${EXTENDED_TAG_UP}"
-            src3="output/condor_shapes/analysis_unit_graphs-${ERA}-${CHANNEL}-${EXTENDED_TAG_DOWN}"
-
-            # Create destination directory if it does not exist
-            mkdir -p "${dest_dir}"
-
-            # Copy all files from the three source directories into the destination directory
-            for src in "$src1" "$src2" "$src3"; do
-                if [ -d "$src" ]; then
-                    cp "$src"/* "${dest_dir}"/
-                else
-                    echo "Warning: $src is not a directory, skipping."
-                fi
-            done
-
-            # Change to the destination directory
-            cd "${dest_dir}" || { echo "Cannot change to directory ${dest_dir}"; exit 1; }
-
-            # Rename each file in the destination directory sequentially
-            counter=0
-            # Loop through all files (adjust glob if you want specific types only, e.g. *.root)
-            for file in *; do
-                # Skip if not a file
-                if [ ! -f "$file" ]; then
-                    continue
-                fi
-                # Get file extension (if any)
-                ext="${file##*.}"
-                if [[ "$file" != *.* ]]; then
-                    # No extension found
-                    new_file="${base_name}-${counter}"
-                else
-                    new_file="${base_name}-${counter}.${ext}"
-                fi
-                echo "Renaming $file to $new_file"
-                mv "${file}" "${new_file}"
-                counter=$((counter + 1))
-            done
-            cd "${ORIG_DIR}"
-        fi
-    done
-fi
-
-# echo "[INFO] If you want to use the extended shapes, use ${TAG}_extended as the TAG from here on!"
-
-if [[ $MODE == "MERGE_CONDOR" ]]; then
-    source utils/setup_root.sh
-    for CHANNEL in "${CHANNELS[@]}"
-    do
-        source utils/setup_shapes.sh ${CHANNEL} ${ERA} ${NTUPLETAG} ${TAG} ${MODE} ${WP} ${WP_VSe}
-        if [ ! -d "${CONDOR_OUTPUT}" ]; then
-            mkdir -p ${CONDOR_OUTPUT}
-        fi
-        echo "[INFO] Merging outputs located in ... "
-        hadd -j 5 -n 600 -f ${shapes_rootfile} output/shapes_condor/analysis_unit_graphs-${ERA}-${CHANNEL}-${TAG}/*.root
-    done
-fi
-
-if [[ $MODE == "MERGE" ]]; then
-    source utils/setup_root.sh
-    EXTENSION="odd"
-    NEW="fine"
-    echo "Set correct extension snippet, atm: ${EXTENSION}"
-    for CHANNEL in "${CHANNELS[@]}"
-    do
-        source utils/setup_shapes.sh ${CHANNEL} ${ERA} ${NTUPLETAG} ${TAG} ${MODE} ${WP} ${WP_VSe}
-        
-        TAG_NEW="${TAG%_*}_${NEW}"
-        NTUPLETAG_NEW="${NTUPLETAG%_*}_${NEW}"
-        shapes_output_new="output/shapes/${NTUPLETAG_NEW}/${ERA}-${TAG_NEW}/${WP}/${WP_VSe}/${CHANNEL}"
-        if [ ! -d "${shapes_output_new}" ]; then
-            mkdir -p ${shapes_output_new}
-        fi
-        echo "[INFO] Merging outputs located in ... "
-        if [[ $CHANNEL == "mt" ]]; then 
-            TAG_EXTENSION="${TAG%_*}_${EXTENSION}"
-            NTUPLETAG_EXTENSION="${NTUPLETAG%_*}_${EXTENSION}"
-            shapes_output_extension="output/shapes/${NTUPLETAG_EXTENSION}/${ERA}-${TAG_EXTENSION}/${WP}/${WP_VSe}/${CHANNEL}"
-            hadd -j 5 -n 600 ${shapes_output_new}/m_vis.root ${shapes_output}/m_vis.root ${shapes_output_extension}/m_vis.root
-        fi
-        if [[ $CHANNEL == "mm" ]]; then 
-            hadd -j 5 -n 600 ${shapes_output_new}/m_vis.root ${shapes_output}/m_vis.root
-        fi
-        echo "New Tags for merged shapes: ${TAG_NEW} and ${NTUPLETAG_NEW} !!!"
-    done
-fi
-
 if [[ $MODE == "SYNC" ]]; then
     source utils/setup_root.sh
     echo "##############################################################################################"
@@ -357,6 +193,8 @@ if [[ $MODE == "SYNC" ]]; then
     for CHANNEL in "${CHANNELS[@]}"
     do
         source utils/setup_shapes.sh ${CHANNEL} ${ERA} ${NTUPLETAG} ${TAG} ${MODE} ${WP} ${WP_VSe}
+        # SYNC verarbeitet die im CONTROL-Schritt erzeugten Shapes.
+        shapes_rootfile="${shapes_rootfile_ctrl}" # namensumbenennung für do_estimations.py
         if [ ! -d "${shapes_output_synced}" ]; then
             mkdir -p ${shapes_output_synced}
         fi
@@ -387,7 +225,15 @@ if [[ $MODE == "SYNC" ]]; then
     done
 fi
 
-# Plotting of full shapes, not just ctrl ones.
+
+
+
+
+
+
+
+
+# Plotting of full shapes, not just ctrl ones. brauch ich auch ertsmal nicht 
 if [[ $MODE == "PLOT_CONTROL_ES" ]]; then
     source utils/setup_root.sh
     echo "##############################################################################################"
@@ -466,7 +312,7 @@ fi
 # For the next steps combine need to be installed (if not already done)
 # via e.g. source utils/install_combine_tauid.sh
 
-
+#####brauch ich nicht 
 if  [[ $MODE == "MAKE_SHAPE_UNC" ]]; then 
     source utils/setup_root.sh
     CHANNEL='mt'
@@ -477,6 +323,9 @@ if  [[ $MODE == "MAKE_SHAPE_UNC" ]]; then
             --process=${cat} --scaleup=1.3 --scaledown=0.7 --scaleTES=0.03
     done
 fi
+### bis hier her
+
+
 
 if [[ $MODE == "DATACARD" ]]; then
     source utils/setup_cmssw_tauid.sh
@@ -838,6 +687,7 @@ if [[ $MODE == "POSTFIT_SINGLES_SHAPES" ]]; then
 
     done
 fi
+####brauch ich nicht 
 ### Use the singles postit shapes rather than the fitdiagnostics, waaay less buggy !!!
 if [[ $MODE == "POSTFIT_MULT_SEP" ]]; then
     source utils/setup_cmssw_tauid.sh
@@ -949,7 +799,7 @@ if [[ $MODE == "GOF_SEP" ]]; then
 
     done
 fi
-
+###bis hierher
 
 # Postfits ignores faulti fits, thus plotting them could ask about non existing files of bad fits!
 if [[ $MODE == "PLOT_MULTIPOSTFIT_SEP" ]]; then
@@ -1195,8 +1045,3 @@ if [[ $MODE == "CORRECTION_LIB" ]]; then
     mv DeepTau2018v2p5_id_es_embedding* Tau_SFs_DT2p5/
 fi
 
-# Generate LaTeX figures and tables for the results.
-if [[ $MODE == "LATEX" ]]; then
-    python3 LaTeX/gen_latex_figures.py
-    mv *.tex LaTeX/
-fi

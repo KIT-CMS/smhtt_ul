@@ -1,0 +1,12 @@
+#!/bin/sh
+# Verarbeitet ausschliesslich die im mm-CONTROL erzeugten Histogramme.
+set -e
+
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+cd "$SCRIPT_DIR"
+
+exec bash tau_id_es_measurement/emb_tau_id_sfs_ul.sh \
+    mm 2024 tauid_2024C_mm_all_revised_v3 \
+    Third_try_Run3_2024C SYNC \
+    Tight VVLoose Tight 0.0 0.0 \
+    None_ext_up None_ext_down Third_try_Run3_2024C 1.0

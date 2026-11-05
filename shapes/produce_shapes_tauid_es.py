@@ -648,6 +648,7 @@ def main(args):
         chname_: jetFakesDS[chname_] | leptonFakesS | trueTauBkgS | signalsS
         for chname_ in ["et", "mt", "tt", "em", "mm"]
     }
+    simulatedProcsDS["mm"] |= {"w"} & procS
     logger.info(f"Processes to be computed: {procS}")
     logger.info(f"Simulated processes: {simulatedProcsDS}")
     logger.info(f"Data processes: {dataS}")
@@ -725,10 +726,9 @@ def main(args):
             #     processes={"qqh"} & procS,
             #     variations=[signal_variations.qqh_acceptance],
             # )
-            if (
-                args.era == "2024"
-                and channel == "mt"
-                and args.special_analysis == "TauID_ES"
+            if args.era == "2024" and (
+                channel == "mm"
+                or (channel == "mt" and args.special_analysis == "TauID_ES")
             ):
                 for process in sorted(simulatedProcsDS[channel] | embS):
                     units = nominals[args.era]["units"][channel][process]

@@ -6,17 +6,17 @@ set -e
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 cd "$SCRIPT_DIR"
 
-CHANNELS="mm,mt"
+CHANNELS="mt"
 ERA="2024"
-NTUPLETAG="tauid_2024C_mt_all_revised_v2"
-TAG="Second_try_Run3_2024C_allSyst_ESscan"
-BIN_TAG="Second_try_Run3_2024C"
+NTUPLETAG="tauid_2024C_mt_all_revised_v3"
+TAG="Third_try_Run3_2024C"
+BIN_TAG="Third_try_Run3_2024C"
 WP="Tight"
 WP_VSe="VVLoose"
 WP_VSmu="Tight"
 ES_UP="20.0"
 ES_DOWN="-20.0"
-TES_PRECISION="0.1"
+TES_PRECISION="1.0"
 
 # ES_UP=ES_DOWN=0.0 erzeugt nur den nominalen Energiepunkt.
 # Systematik-Schalter und Hintergrundschaetzungen bleiben im CONTROL-Block
