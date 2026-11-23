@@ -771,7 +771,7 @@ def load_fitresults_from_files(filenames, sig_bins):
                 break
         
         if not binname:
-            return {}
+            return {}, None  # always a pair: the caller unpacks (data, binname)
         
         values_lst = []
         for i, row in enumerate(tree):
@@ -780,7 +780,7 @@ def load_fitresults_from_files(filenames, sig_bins):
 
         if len(values_lst) != 5:
             print(f"Expected 5, got {len(values_lst)}.")
-            return None
+            return None, None
             
         dat = {}
         # results_list = values_lst[2:].copy() # values_lst might not be read strictly ordered, maybe look it up.
@@ -841,10 +841,10 @@ def load_fitresults_from_files(filenames, sig_bins):
         data, binname = _get_data(filename, tree, fit_name="r_EMB_", bins=sig_bins)
         data_ES, binname_ES = _get_data(filename, tree, fit_name="ES_", bins=sig_bins)
         if data is None or data_ES is None:
-            print(f'[ERROR] Wrong number of results found in file {filename}. File is skipped!\n")')
+            print(f"[ERROR] Wrong number of results found in file {filename}. File is skipped!\n")
             continue
         if data == {} or data_ES == {}:
-            print(f'[ERROR] No results found in file {filename}. File is skipped!\n")')
+            print(f"[ERROR] No results found in file {filename}. File is skipped!\n")
             continue
             
         wp_data = _stack_dicts(data, binname, wp, wp_VSe, flag=flag_1011)
@@ -863,7 +863,7 @@ def load_fitresults_from_files(filenames, sig_bins):
     elif len(all_dicts) == 1 and len(all_dicts_ES) == 1:
         return all_dicts[0], all_dicts_ES[0]
     else:
-        return ValueError("[ERROR] No data found in files. Check your input files!")
+        raise ValueError("[ERROR] No data found in files. Check your input files!")
 
 # first a simple argparser to the the datacard directory
 parser = argparse.ArgumentParser(description="Plot the tau ID SF")
