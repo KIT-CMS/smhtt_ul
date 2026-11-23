@@ -90,37 +90,9 @@ def qcd_estimation(
         # elif "et" in channel:
         #     procs_to_subtract = ["EMB", "ZL", "ZJ", "TTL", "TTJ", "VVL", "VVJ"]
     else:
-        procs_to_subtract = [
-            "ZTT",
-            "ZL",
-            "ZJ",
-            "TTT",
-            "TTL",
-            "TTJ",
-            "VVT",
-            "VVL",
-            "VVJ",
-            "STT",
-            "STL",
-            "STJ",
-            "W",
-        ]
+        procs_to_subtract = ["ZTT", "ZL", "ZJ", "TTT", "TTL", "TTJ", "VVT", "VVL", "VVJ", "STT", "STL", "STJ", "W"]
         if is_nlo:
-            procs_to_subtract = [
-                "ZTT_NLO",
-                "ZL_NLO",
-                "ZJ_NLO",
-                "TTT",
-                "TTL",
-                "TTJ",
-                "VVT",
-                "VVL",
-                "VVJ",
-                "STT",
-                "STL",
-                "STJ",
-                "W_NLO",
-            ]
+            procs_to_subtract = ["ZTT_NLO", "ZL_NLO", "ZJ_NLO", "TTT", "TTL", "TTJ", "VVT", "VVL", "VVJ", "STT", "STL", "STJ", "W_NLO"]
         if "em" in channel:
             procs_to_subtract = ["ZTT", "ZL", "TTT", "TTL", "VVT", "VVL", "W"]
             if is_nlo:
@@ -133,61 +105,34 @@ def qcd_estimation(
         # elif "et" in channel:
         #     procs_to_subtract = ["ZTT", "ZL", "TTT", "TTL", "VVT", "VVL"]
 
-    logger.debug(
-        "Trying to get object {}".format(
-            _name_string.format(
-                dataset="data",
-                channel=channel,
-                process="",
-                selection="-" + selection if selection != "" else "",
-                variation="same_sign" if "subtrMC" in variation else variation,
-                variable=variable,
-            )
-        )
+    base_hist_name = _name_string.format(
+        dataset="data",
+        channel=channel,
+        process="",
+        selection="-" + selection if selection != "" else "",
+        variation="same_sign" if "subtrMC" in variation else variation,
+        variable=variable,
     )
-    base_hist = rootfile.Get(
-        _name_string.format(
-            dataset="data",
+    logger.debug(f"Trying to get object {base_hist_name}")
+    base_hist = rootfile.Get(base_hist_name).Clone()
+    for proc in procs_to_subtract:
+        substract_hist_name = _name_string.format(
+            dataset=_dataset_map[proc],
             channel=channel,
-            process="",
+            process="-" + _process_map[proc],
             selection="-" + selection if selection != "" else "",
             variation="same_sign" if "subtrMC" in variation else variation,
             variable=variable,
         )
-    ).Clone()
-    for proc in procs_to_subtract:
-        logger.debug(
-            "Trying to get object {}".format(
-                _name_string.format(
-                    dataset=_dataset_map[proc],
-                    channel=channel,
-                    process="-" + _process_map[proc],
-                    selection="-" + selection if selection != "" else "",
-                    variation="same_sign" if "subtrMC" in variation else variation,
-                    variable=variable,
-                )
-            )
-        )
+        logger.debug(f"Trying to get object {substract_hist_name}")
         try:
-            base_hist.Add(
-                rootfile.Get(
-                    _name_string.format(
-                        dataset=_dataset_map[proc],
-                        channel=channel,
-                        process="-" + _process_map[proc],
-                        selection="-" + selection if selection != "" else "",
-                        variation="same_sign" if "subtrMC" in variation else variation,
-                        variable=variable,
-                    )
-                ),
-                -sub_scale,
-            )
-        except:
-            breakpoint()
+            base_hist.Add(rootfile.Get(substract_hist_name), -sub_scale)
+        except Exception as e:
+            raise RuntimeError(f"QCD estimate: missing {proc} histogram for {channel} {selection} {variation}") from e
 
     proc_name = "QCD" if is_embedding else "QCDMC"
     if is_nlo:
-        proc_name = "_".join([proc_name, "NLO"])
+        proc_name = f"{proc_name}_NLO"
     if variation in ["same_sign"]:
         qcd_variation = "Nominal"
     else:
@@ -218,195 +163,3 @@ def qcd_estimation(
     return base_hist
 
 
-def abcd_estimation(
-    rootfile,
-    channel,
-    selection,
-    variable,
-    variation="Nominal",
-    is_embedding=True,
-    transposed=False,
-):
-    logger.debug("Parameters for abcd estimation")
-    logger.debug("channel: %s", channel)
-    logger.debug("selection: %s", selection)
-    logger.debug("variable: %s", variable)
-    logger.debug("variation: %s", variation)
-    logger.debug("is_embedding: %s", is_embedding)
-    logger.debug("transposed: %s", transposed)
-    if variation != "Nominal" and not variation.startswith("abcd_"):
-        # add abcd_ on the front of the variation
-        variation = "abcd_" + variation
-    if is_embedding:
-        procs_to_subtract = ["EMB", "ZL", "ZJ", "TTL", "TTJ", "VVL", "VVJ", "W"]
-        if "em" in channel:
-            procs_to_subtract = ["EMB", "ZL", "TTL", "VVL", "W"]
-    else:
-        procs_to_subtract = [
-            "ZTT",
-            "ZL",
-            "ZJ",
-            "TTT",
-            "TTL",
-            "TTJ",
-            "VVT",
-            "VVL",
-            "VVJ",
-            "W",
-        ]
-        if "em" in channel:
-            procs_to_subtract = ["ZTT", "ZL", "TTT", "TTL", "VVT", "VVL", "W"]
-
-    # Get the shapes from region B.
-    logger.debug(
-        "Trying to get object {}".format(
-            _name_string.format(
-                dataset="data",
-                channel=channel,
-                process="",
-                selection="-" + selection if selection != "" else "",
-                variation=variation.replace("same_sign_anti_iso", "same_sign")
-                if transposed
-                else variation.replace("same_sign_anti_iso", "anti_iso"),
-                variable=variable,
-            )
-        )
-    )
-    base_hist = rootfile.Get(
-        _name_string.format(
-            dataset="data",
-            channel=channel,
-            process="",
-            selection="-" + selection if selection != "" else "",
-            variation=variation.replace("same_sign_anti_iso", "same_sign")
-            if transposed
-            else variation.replace("same_sign_anti_iso", "anti_iso"),
-            variable=variable,
-        )
-    ).Clone()
-    for proc in procs_to_subtract:
-        logger.debug(
-            "Trying to get object {}".format(
-                _name_string.format(
-                    dataset=_dataset_map[proc],
-                    channel=channel,
-                    process="-" + _process_map[proc],
-                    selection="-" + selection if selection != "" else "",
-                    variation=variation.replace("same_sign_anti_iso", "same_sign")
-                    if transposed
-                    else variation.replace("same_sign_anti_iso", "anti_iso"),
-                    variable=variable,
-                )
-            )
-        )
-        base_hist.Add(
-            rootfile.Get(
-                _name_string.format(
-                    dataset=_dataset_map[proc],
-                    channel=channel,
-                    process="-" + _process_map[proc],
-                    selection="-" + selection if selection != "" else "",
-                    variation=variation.replace("same_sign_anti_iso", "same_sign")
-                    if transposed
-                    else variation.replace("same_sign_anti_iso", "anti_iso"),
-                    variable=variable,
-                )
-            ),
-            -1.0,
-        )
-    # Calculate extrapolation_factor from regions C and D.
-    data_yield_C = rootfile.Get(
-        _name_string.format(
-            dataset="data",
-            channel=channel,
-            process="",
-            selection="-" + selection if selection != "" else "",
-            variation=variation.replace("same_sign_anti_iso", "anti_iso")
-            if transposed
-            else variation.replace("same_sign_anti_iso", "same_sign"),
-            variable=variable,
-        )
-    ).Integral()
-    bkg_yield_C = sum(
-        rootfile.Get(
-            _name_string.format(
-                dataset=_dataset_map[proc],
-                channel=channel,
-                process="-" + _process_map[proc],
-                selection="-" + selection if selection != "" else "",
-                variation=variation.replace("same_sign_anti_iso", "anti_iso")
-                if transposed
-                else variation.replace("same_sign_anti_iso", "same_sign"),
-                variable=variable,
-            )
-        ).Integral()
-        for proc in procs_to_subtract
-    )
-    data_yield_D = rootfile.Get(
-        _name_string.format(
-            dataset="data",
-            channel=channel,
-            process="",
-            selection="-" + selection if selection != "" else "",
-            variation=variation,
-            variable=variable,
-        )
-    ).Integral()
-    bkg_yield_D = sum(
-        rootfile.Get(
-            _name_string.format(
-                dataset=_dataset_map[proc],
-                channel=channel,
-                process="-" + _process_map[proc],
-                selection="-" + selection if selection != "" else "",
-                variation=variation,
-                variable=variable,
-            )
-        ).Integral()
-        for proc in procs_to_subtract
-    )
-    if data_yield_C == 0 or data_yield_D == 0:
-        logger.warning(
-            "No data in region C or region D for shape of variable %s in category %s. Setting extrapolation_factor to zero.",
-            variable,
-            "-" + selection if selection != "" else "",
-        )
-        extrapolation_factor = 0.0
-    elif not data_yield_D - bkg_yield_D > 0:
-        logger.warning(
-            "Event content in region D for shape of variable %s in category %s is %f.",
-            variable,
-            selection if selection != "" else "inclusive",
-            data_yield_D - bkg_yield_D,
-        )
-        extrapolation_factor = 0.0
-    else:
-        extrapolation_factor = (data_yield_C - bkg_yield_C) / (
-            data_yield_D - bkg_yield_D
-        )
-
-    proc_name = "QCD" if is_embedding else "QCDMC"
-    if variation in ["abcd_same_sign_anti_iso"]:
-        qcd_variation = "Nominal"
-    else:
-        qcd_variation = variation.replace("abcd_same_sign_anti_iso_", "")
-    logger.debug(
-        "Use extrapolation_factor factor with value %.2f to scale from region B to region A.",
-        extrapolation_factor,
-    )
-    base_hist.Scale(extrapolation_factor)
-    variation = (
-        variation.replace("abcd_same_sign_anti_iso", "abcd_same_sign")
-        if transposed
-        else variation.replace("abcd_same_sign_anti_iso", "abcd_anti_iso")
-    )
-    variation_name = (
-        base_hist.GetName()
-        .replace("data", proc_name)
-        .replace(variation, qcd_variation)
-        .replace(channel, "-".join([channel, proc_name]), 1)
-    )
-    base_hist.SetName(variation_name)
-    base_hist.SetTitle(variation_name)
-    replace_negative_entries_and_renormalize(base_hist, tolerance=100.05)
-    return base_hist

@@ -1,195 +1,70 @@
-import logging 
+"""Categories of the tau ID + ES measurement and their histogram binning.
+
+mt: one category per tau decay mode (DM) and pT range; mm: one control region. The m_vis bin edges per category come
+from config/gof_binning/binning_<era>_<channel>_<tag>.yaml (written by gof/build_binning.py); categories missing
+there (e.g. Inclusive) use DEFAULT_BINNING.
+"""
+
+import logging
+
 import numpy as np
-from ntuple_processor.utils import Selection
-from ntuple_processor import Histogram
-from config.logging_setup_configs import setup_logging
-from config.shapes.control_binning import control_binning_simple
 import yaml
+from ntuple_processor import Histogram
+from ntuple_processor.utils import Selection
+
+from config.logging_setup_configs import setup_logging
 
 logger = setup_logging(logger=logging.getLogger(__name__))
 
+DEFAULT_BINNING = {"m_vis": np.linspace(30, 150, 25)}
 
-def load_tauid_categorization(era: str, channel: str, TAG: str, variable: str = "m_vis") -> dict:
+_DM = {
+    "DM0": "(tau_decaymode_2 == 0)",
+    "DM1": "(tau_decaymode_2 == 1)",
+    "DM10": "(tau_decaymode_2 == 10)",
+    "DM11": "(tau_decaymode_2 == 11)",
+    "DM1011": "(tau_decaymode_2 == 10 || tau_decaymode_2 == 11)",
+}
+_PT = {"PT20_40": "(pt_2 >= 20) && (pt_2 < 40)", "PT40_200": "(pt_2 >= 40) && (pt_2 <= 200)"}
+
+# Category name -> selection. DM10/DM11 exist only pT-split (the correction lib needs them separately).
+MT_CATEGORIES = {
+    **{dm: f"{_DM[dm]} && (pt_2 >= 20)" for dm in ("DM0", "DM1", "DM1011")},
+    **{f"{dm}_{pt}": f"{_DM[dm]} && {cut}" for pt, cut in _PT.items() for dm in ("DM0", "DM1", "DM10", "DM11", "DM1011")},
+    "Inclusive": "(pt_2 >= 20)",  # all decay modes allowed by the channel selection (0, 1, 10, 11)
+}
+MM_CONTROL_REGION = "m_vis > 70 && m_vis < 110"
+
+
+def load_tauid_categorization(era: str, channel: str, TAG: str, variable: str = "m_vis", require_binning: bool = True) -> dict:
+    """{"mt": [(Selection, [Histogram]), ...], "mm": [...]} with the binning of `TAG`.
+
+    require_binning=False allows a missing binning file (used by gof/build_binning.py, which only needs the cuts).
     """
-    Load tau ID categorization based on the era and channel.
-    """
-   
-   # Import special binning yaml here:
-    special_flag = True
-    special_binning = {}
+    binning_file = f"config/gof_binning/binning_{era}_{channel}_{TAG}.yaml"
     try:
-        with open(f"config/gof_binning/binning_{era}_{channel}_{TAG}.yaml", "r") as stream:
-            try:
-                special_binning = yaml.safe_load(stream)
-            except yaml.YAMLError as exc:
-                print(exc)
-    except:
-        logger.error(f"Could not load special binning for era {era}, channel {channel}, tag {TAG}. Using default binning.")
-        special_flag = False
-   
-    discriminator_variable = variable
-    # discriminator_binning = np.arange(30, 130, 12) # -> [ 30  42  54  66  78  90 102 114 126]
-    discriminator_binning = control_binning_simple[channel][discriminator_variable]
-    # discriminator_binning = special_binning["m_vis"]["bins"]
-    discriminator_binning_enlarged = np.arange(30, 160, 5)
-    logger.info(f"Using discriminator variable {discriminator_variable}. Special binning is used for specific categories if True:{special_flag}")
-    
-    categories = {}
-    categories[channel] = {
-        #     "Pt20to25": {
-        #         "var": discriminator_variable,
-        #         "bins": discriminator_binning,
-        #         "expression": discriminator_variable,
-        #         "cut": "(pt_2 >= 20) && (pt_2 < 25)",
-        #     },
-        #     "Pt25to30": {
-        #         "var": discriminator_variable,
-        #         "bins": discriminator_binning,
-        #         "expression": discriminator_variable,
-        #         "cut": "(pt_2 >= 25) && (pt_2 < 30)",
-        #     },
-        #     "Pt30to35": {
-        #         "var": discriminator_variable,
-        #         "bins": discriminator_binning,
-        #         "expression": discriminator_variable,
-        #         "cut": "(pt_2 >= 30) && (pt_2 < 35)",
-        #     },
-        #     "Pt35to40": {
-        #         "var": discriminator_variable,
-        #         "bins": discriminator_binning,
-        #         "expression": discriminator_variable,
-        #         "cut": "(pt_2 >= 35) && (pt_2 < 40)",
-        #     },
-        #     "PtGt40": {
-        #         "var": discriminator_variable,
-        #         "bins": discriminator_binning_enlarged,
-        #         "expression": discriminator_variable,
-        #         "cut": "(pt_2 >= 40)",
-        #     },
-            "DM0": {
-                "var": discriminator_variable,
-                "bins": discriminator_binning,
-                "expression": discriminator_variable,
-                "cut": "(tau_decaymode_2 == 0) && (pt_2 >= 20)",
-            },
-            "DM1": {
-                "var": discriminator_variable,
-                "bins": discriminator_binning,
-                "expression": discriminator_variable,
-                "cut": "(tau_decaymode_2 == 1) && (pt_2 >= 20)",
-            },
-        #     "DM10": {
-        #         "var": discriminator_variable,
-        #         "bins": discriminator_binning,
-        #         "expression": discriminator_variable,
-        #         "cut": "(tau_decaymode_2 == 10) && (pt_2 >= 20)",
-        #     },
-        #     "DM11": {
-        #         "var": discriminator_variable,
-        #         "bins": discriminator_binning,
-        #         "expression": discriminator_variable,
-        #         "cut": "(tau_decaymode_2 == 11) && (pt_2 >= 20)",
-        #     },
-            "DM1011": {
-                "var": discriminator_variable,
-                "bins": discriminator_binning,
-                "expression": discriminator_variable,
-                "cut": "(tau_decaymode_2 == 10 || tau_decaymode_2 == 11) && (pt_2 >= 20)",
-            },
-            "DM0_PT20_40": {
-                "var": discriminator_variable,
-                "bins": discriminator_binning,
-                "expression": discriminator_variable,
-                "cut": "(tau_decaymode_2 == 0) && (pt_2 >= 20) && (pt_2 < 40)",
-            },
-            "DM1_PT20_40": {
-                "var": discriminator_variable,
-                "bins": discriminator_binning,
-                "expression": discriminator_variable,
-                "cut": "(tau_decaymode_2 == 1) && (pt_2 >= 20) && (pt_2 < 40)",
-            },
-            "DM10_PT20_40": {
-                "var": discriminator_variable,
-                "bins": discriminator_binning,
-                "expression": discriminator_variable,
-                "cut": "(tau_decaymode_2 == 10) && (pt_2 >= 20) && (pt_2 < 40)",
-            },
-            "DM11_PT20_40": {
-                "var": discriminator_variable,
-                "bins": discriminator_binning,
-                "expression": discriminator_variable,
-                "cut": "(tau_decaymode_2 == 11) && (pt_2 >= 20) && (pt_2 < 40)",
-            },
-            "DM1011_PT20_40": {
-                "var": discriminator_variable,
-                "bins": discriminator_binning,
-                "expression": discriminator_variable,
-                "cut": "(tau_decaymode_2 == 10 || tau_decaymode_2 == 11) && (pt_2 >= 20) && (pt_2 < 40)",
-            },
-            "DM0_PT40_200": {
-                "var": discriminator_variable,
-                "bins": discriminator_binning,
-                "expression": discriminator_variable,
-                "cut": "(tau_decaymode_2 == 0) && (pt_2 >= 40) && (pt_2 <= 200)",
-            },
-            "DM1_PT40_200": {
-                "var": discriminator_variable,
-                "bins": discriminator_binning,
-                "expression": discriminator_variable,
-                "cut": "(tau_decaymode_2 == 1) && (pt_2 >= 40) && (pt_2 <= 200)",
-            },
-            "DM10_PT40_200": {
-                "var": discriminator_variable,
-                "bins": discriminator_binning,
-                "expression": discriminator_variable,
-                "cut": "(tau_decaymode_2 == 10) && (pt_2 >= 40) && (pt_2 <= 200)",
-            },
-            "DM11_PT40_200": {
-                "var": discriminator_variable,
-                "bins": discriminator_binning,
-                "expression": discriminator_variable,
-                "cut": "(tau_decaymode_2 == 11) && (pt_2 >= 40) && (pt_2 <= 200)",
-            },
-            "DM1011_PT40_200": {
-                "var": discriminator_variable,
-                "bins": discriminator_binning,
-                "expression": discriminator_variable,
-                "cut": "(tau_decaymode_2 == 10 || tau_decaymode_2 == 11) && (pt_2 >= 40) && (pt_2 <= 200)",
-            },
-            "Inclusive": {
-                "var": discriminator_variable,
-                "bins": discriminator_binning,
-                "expression": discriminator_variable,
-                "cut": "(pt_2 >= 20)",
-            },
-        }
+        with open(binning_file) as stream:
+            special_binning = yaml.safe_load(stream) or {}
+    except FileNotFoundError:
+        if require_binning:
+            raise FileNotFoundError(f"{binning_file} missing: create it with the `binning` stage") from None
+        special_binning = {}
 
-    if special_flag:
-        for key, cat_dict in categories["mt"].items():
-            if key in special_binning.keys():
-                cat_dict["bins"] = special_binning[key]["m_vis"]["bins"]
-    
-    categorization = {
+    fallback = [name for name in MT_CATEGORIES if name not in special_binning]
+    if channel == "mt" and special_binning and fallback:  # fine for plot-only or unfitted categories, wrong for a fitted one
+        logger.warning(f"{binning_file} has no binning for {fallback}: they use DEFAULT_BINNING {variable} {list(DEFAULT_BINNING[variable])}")
+
+    def bins(category):
+        if category in special_binning:
+            return special_binning[category][variable]["bins"]
+        return DEFAULT_BINNING[variable]
+
+    return {
         "mt": [
-            (
-                Selection(
-                    name=x, cuts=[(categories["mt"][x]["cut"], "category_selection")]
-                ),
-                [
-                    Histogram(
-                        categories["mt"][x]["var"],
-                        categories["mt"][x]["expression"],
-                        categories["mt"][x]["bins"],
-                    )
-                ],
-            )
-            for x in categories["mt"]
+            (Selection(name=name, cuts=[(cut, "category_selection")]), [Histogram(variable, variable, bins(name))])
+            for name, cut in MT_CATEGORIES.items()
         ],
         "mm": [
-            (
-                Selection(name="control_region", cuts=[("m_vis > 70 && m_vis < 110", "category_selection")]),
-                [Histogram("m_vis", "m_vis", [70,110])],
-            )
-        ]
+            (Selection(name="control_region", cuts=[(MM_CONTROL_REGION, "category_selection")]), [Histogram("m_vis", "m_vis", [70, 110])]),
+        ],
     }
-    return categorization
