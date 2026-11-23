@@ -17,13 +17,7 @@ echo "THREAD_ARG: $THREAD_ARG"
 
 pushd $PROC_DIR
 
-INP_BASE=$(basename $INPUT)
-if [[ ! -d output/shapes/${INP_BASE%.pkl} ]]
-then
-    mkdir -p output/shapes/${INP_BASE%.pkl}
-fi
-
-source utils/setup_root.sh
+source utils/setup_root.sh || exit 1  # a job without ROOT must fail, so condor-merge reports its output as missing
 
 echo "Running 'python submit/single_graph_job.py --input $INPUT --graph-number $GRAPH $THREAD_ARG'"
 python submit/single_graph_job.py --input $INPUT --graph-number $GRAPH $THREAD_ARG
