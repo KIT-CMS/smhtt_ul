@@ -7,6 +7,7 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import MaxNLocator
 import matplotlib.colors as colors
 import argparse
+import os
 import yaml
 from array import array
 # os.system("pip3 install mplhep")
@@ -28,7 +29,15 @@ parser.add_argument('--x-range',type=float, nargs=2, help='X range for the plot'
 parser.add_argument('--y-range',type=float, nargs=2, help='Y range for the plot')
 parser.add_argument('--scale_range',type=float, help='Scale the range of parameters extraced from scan')
 parser.add_argument('--closeup_scan', action='store_true', help='Scan with closeup range from whole range scan')
+parser.add_argument('--output-dir', type=str, default='.', help='Directory the plots are written to')
+parser.add_argument('--yaml-out', type=str, required=True, help='YAML the intervals of this scan are written to (read by the later fit stages)')
+parser.add_argument('--yaml-full', type=str, help='YAML of the full scan; required with --closeup_scan (its ranges bound the closeup window)')
 args = parser.parse_args()
+OUT = args.output_dir
+os.makedirs(OUT, exist_ok=True)
+os.makedirs(os.path.dirname(os.path.abspath(args.yaml_out)), exist_ok=True)
+if args.closeup_scan and not args.yaml_full:
+    parser.error('--closeup_scan needs --yaml-full')
 title = args.outname
 scan_tag = "full_scan" if not args.closeup_scan else "closeup_scan"
 
@@ -80,8 +89,8 @@ try:
         x.append(getattr(ev, f"r_EMB_{title}"))
         y.append(getattr(ev, args.tau_es_poi))
         deltaNLL.append(getattr(ev, "deltaNLL"))
-except:
-    breakpoint()
+except Exception as e:
+    raise RuntimeError(f"Cannot read the scan file(s) in {args.in_path}") from e
 
 initial_fit_index = None
 bad_norm = None
@@ -183,8 +192,8 @@ if interpolate:
     ax.set_title(f"2D Scan (Interpolated) {title_name}",fontsize=20)
     ax.legend()
     plt.tight_layout()
-    plt.savefig(f"2D_{scan_tag}_{args.outname}_{args.tag}_interpolated.pdf")
-    plt.savefig(f"2D_{scan_tag}_{args.outname}_{args.tag}_interpolated.png")
+    plt.savefig(f"{OUT}/2D_{scan_tag}_{args.outname}_{args.tag}_interpolated.pdf")
+    plt.savefig(f"{OUT}/2D_{scan_tag}_{args.outname}_{args.tag}_interpolated.png")
     plt.close()
 
 # Binned data without interpolation
@@ -238,8 +247,8 @@ ax.set_ylabel("TES [%]")
 ax.set_title(f"2D Scan (Binned) {title_name}",fontsize=20)
 ax.legend()
 plt.tight_layout()
-plt.savefig(f"2D_{scan_tag}_{args.outname}_{args.tag}_binned.pdf")
-plt.savefig(f"2D_{scan_tag}_{args.outname}_{args.tag}_binned.png")
+plt.savefig(f"{OUT}/2D_{scan_tag}_{args.outname}_{args.tag}_binned.pdf")
+plt.savefig(f"{OUT}/2D_{scan_tag}_{args.outname}_{args.tag}_binned.png")
 plt.close()
 
 
@@ -349,7 +358,7 @@ if use_root:
     # canv.SetLogz()
     canv.Update()
     # canv.SaveAs(f"2D_{scan_tag}_{args.outname}_{args.tag}.pdf")
-    canv.SaveAs(f"2D_{scan_tag}_{args.outname}_{args.tag}.png")
+    canv.SaveAs(f"{OUT}/2D_{scan_tag}_{args.outname}_{args.tag}.png")
     # canv.SaveAs("scan_2D_"+args.outname+"_id_es.pdf")
 
 
@@ -435,15 +444,14 @@ def scale_contour_range(lower_edge_id: float, upper_edge_id: float, lower_edge_e
         return newbound
         
     if scan == "closeup_scan":
-        yaml_file = f"tau_id_es_measurement/confidence_yaml/1D_full_scan_{args.tag}_{title}_contours.yaml"
+        # The closeup window must stay inside the range of the full scan.
+        with open(args.yaml_full, "r") as f1:
+            yml = yaml.safe_load(f1) or {}
         try:
-            with open(yaml_file, "r") as f1:
-                yml = yaml.safe_load(f1) or {}
-        except FileNotFoundError:
-            yml = {}
-        if yml:
             id_range = yml[args.tag][title]["id_range"]
             es_range = yml[args.tag][title]["es_range"]
+        except KeyError as error:
+            raise KeyError(f"{args.yaml_full} has no ranges for {args.tag}/{title}: run the full scan first") from error
 
     elif scan == "full_scan":
         id_range = x_borders
@@ -540,8 +548,8 @@ plt.legend(loc="upper right", fontsize=20)
 if do_log:
     plt.yscale('symlog', linthresh=100)
 plt.tight_layout()
-plt.savefig(f"1D_{scan_tag}_tauID_{args.outname}_{args.tag}.pdf")
-plt.savefig(f"1D_{scan_tag}_tauID_{args.outname}_{args.tag}.png")
+plt.savefig(f"{OUT}/1D_{scan_tag}_tauID_{args.outname}_{args.tag}.pdf")
+plt.savefig(f"{OUT}/1D_{scan_tag}_tauID_{args.outname}_{args.tag}.png")
 plt.close()
 
 # 1D scan for tau ES shift (profiling ID)
@@ -587,8 +595,8 @@ plt.legend(loc="upper right", fontsize=20)
 if do_log:
     plt.yscale('symlog', linthresh=100)
 plt.tight_layout()
-plt.savefig(f"1D_{scan_tag}_tauES_{args.outname}_{args.tag}.pdf")
-plt.savefig(f"1D_{scan_tag}_tauES_{args.outname}_{args.tag}.png")
+plt.savefig(f"{OUT}/1D_{scan_tag}_tauES_{args.outname}_{args.tag}.pdf")
+plt.savefig(f"{OUT}/1D_{scan_tag}_tauES_{args.outname}_{args.tag}.png")
 plt.close()
 
 #### If the scan is completely above the 1 or even 2 sigma thresholds, set the edges close to the border values to get useable ranges ####
@@ -631,7 +639,7 @@ fit_es = round(poi_es[np.argmin(dnll_es)].item(),4)
 # Check if values for yaml are python floats, not numpy floats
 # breakpoint()
 
-yaml_file_1D = f"tau_id_es_measurement/confidence_yaml/1D_{scan_tag}_{args.tag}_{title}_contours.yaml"
+yaml_file_1D = args.yaml_out
 try:
     with open(yaml_file_1D, "r") as f1:
         yaml_data1 = yaml.safe_load(f1) or {}
@@ -682,7 +690,7 @@ def check_types(obj, path="root"):
 check_float_list = [low_id, up_id, low_es, up_es, low_id_2, up_id_2, low_es_2, up_es_2, fit_id, fit_es, args.scale_range, *x_range, *y_range]
 check_types(yaml_data1)
 if any([not _python_float_check(val) for val in check_float_list]):
-    breakpoint()
+    raise TypeError("Scan results are not plain Python floats; the YAML would not be readable by the fit stages")
 
 
 with open(yaml_file_1D, "w") as f2:

@@ -482,8 +482,7 @@ def main(args):
                         if process in AN_dict["lepF"] + AN_dict["jetFMC"] + AN_dict["jetFData"]:
                             continue
                         else:
-                            print(f"Legend entry for process:{process} had a problem.")
-                            breakpoint()
+                            raise ValueError(f"Legend entry for process {process} had a problem.")
             # if channel != "mm":
             #     plot.legend(i).add_entry(0, legend_bkg_processes[0], f"#tau embedded" , "f")
             # plot.legend(i).add_entry(0, "total_bkg", "Bkg. unc.", "f")
@@ -513,7 +512,7 @@ def main(args):
                 )
             )
             chi2 = data.Chi2Test(background, "UW CHI2/NDF")
-            plot.DrawText(0.7, 0.3, "\chi^{2}/ndf = " + str(round(chi2, 3)))
+            plot.DrawText(0.7, 0.3, r"\chi^{2}/ndf = " + str(round(chi2, 3)))
 
         # for i in range(2):
         #     plot.add_legend(reference_subplot=2, pos=1, width=0.5, height=0.03)

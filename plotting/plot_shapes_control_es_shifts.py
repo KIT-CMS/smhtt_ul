@@ -111,6 +111,11 @@ def parse_arguments():
         type=float,
         default=0.1,
         help="Precision of the TES variation.")
+    parser.add_argument(
+        "--output-dir",
+        type=str,
+        required=True,
+        help="Directory the plots are written to.")
 
     return parser.parse_args()
 
@@ -588,8 +593,7 @@ def main(info):
                         if process in AN_dict["lepF"] + AN_dict["jetFMC"] + AN_dict["jetFData"] + AN_dict["true_tautau"]:
                             continue
                         else:
-                            print(f"Legend entry for process:{process} had a problem.")
-                            breakpoint()
+                            raise ValueError(f"Legend entry for process {process} had a problem.")
         # Add es_family to legend (assuming legend 0 exists)
         if es_family_plots_info:
             for name, label in es_family_plots_info:
@@ -653,13 +657,8 @@ def main(info):
         postfix = "emb_ff"
     if args.draw_jet_fake_variation is not None:
         postfix = postfix + "_" + args.draw_jet_fake_variation
-    if "ctrl" in args.input:
-        shape_type = "_ctrl"
-    else:
-        shape_type = ""
-    os.makedirs(f"output/plots/{args.tag}/shapes{shape_type}", exist_ok=True)
-    os.makedirs(f"output/plots/{args.tag}/shapes{shape_type}/{args.vs_jet_wp}/{args.vs_ele_wp}",exist_ok=True)
-    savepath=f"output/plots/{args.tag}/shapes{shape_type}/{args.vs_jet_wp}/{args.vs_ele_wp}"
+    savepath = args.output_dir
+    os.makedirs(savepath, exist_ok=True)
     for i in range(len(bkg_processes)):
         if "emb" in bkg_processes[i]:
             shiftanme = bkg_processes[i]
