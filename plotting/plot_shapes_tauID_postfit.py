@@ -12,6 +12,7 @@ import yaml
 from setuptools._distutils.util import strtobool
 import logging
 import math
+import os
 
 logger = logging.getLogger("")
 
@@ -247,6 +248,8 @@ def main(args):
         era = "Run2017"
     elif "2018" in args.era:
         era = "Run2018"
+    elif "2024" in args.era:
+        era = "Run2024"  # bin names htt_<ch>_<id>_Run2024 as written by morphing_tauid.py
     else:
         logger.critical("Era {} is not implemented.".format(args.era))
         raise Exception
@@ -533,6 +536,8 @@ def main(args):
             plot.DrawLumi("41.5 fb^{-1} (2017, 13 TeV)", textsize=0.5)
         elif "2018" in args.era:
             plot.DrawLumi("59.8 fb^{-1} (2018, 13 TeV)", textsize=0.5)
+        elif "2024" in args.era:
+            plot.DrawLumi("7.25 fb^{-1} (2024C, 13.6 TeV)")  # same label as plot_shapes_control_es_shifts.py
         elif "all" in args.era:
             plot.DrawLumi(
                 "(35.9 + 41.5 + 59.7) fb^{-1} (2016+2017+2018, 13 TeV)",
@@ -565,6 +570,7 @@ def main(args):
             for dc in path:
                 if "htt_mt" in dc:
                     CR_cat = dc.split('htt_mt')[1]
+        os.makedirs(args.outputfolder, exist_ok=True)  # Dumbledraw's save() does not create it
         plot.save(f"{args.outputfolder}/{args.gof_variable if args.gof_variable is not None else category_dict[category]}{CR_cat}_{postfix}{s_or_b}.png")
         plot.save(f"{args.outputfolder}/{args.gof_variable if args.gof_variable is not None else category_dict[category]}{CR_cat}_{postfix}{s_or_b}.pdf")
         # plot.save(f"output/{postfix}_{channel}_{category}.png")

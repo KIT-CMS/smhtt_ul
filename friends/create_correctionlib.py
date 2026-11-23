@@ -960,8 +960,10 @@ correctionset.add_correction(correction_dm_es)
 #     + ".json"
 # )
 os.makedirs(args.output_dir, exist_ok=True)
+# "UL" (ultra-legacy reprocessing) only exists for Run2; Run3 files are named e.g. ..._embedding2024.json
+UL = "UL" if args.era.startswith(("2016", "2017", "2018")) else ""
 correctionset.write_json(
-    os.path.join(args.output_dir, f"DeepTau2018v2p5_id_es_embedding{args.era}UL.json")
+    os.path.join(args.output_dir, f"DeepTau2018v2p5_id_es_embedding{args.era}{UL}.json")
 )
 ###########################
 #### Plotting the fits ####
@@ -1084,7 +1086,7 @@ def summary_SFs(data: dict, wpTuple: Tuple, era=args.era, channel=args.channel,
     for ax in axes[1:]:
         ax.tick_params(labelbottom=False)
     
-    fig.suptitle(f'Corrections {era}(UL) ({wpTuple[0]} vsJets) ({wpTuple[1]} vsEle) T{id_es}', fontsize=18)
+    fig.suptitle(f'Corrections {era}{"(UL)" if UL else ""} ({wpTuple[0]} vsJets) ({wpTuple[1]} vsEle) T{id_es}', fontsize=18)
     plt.tight_layout(rect=[0, 0, 1, 0.95])
     # plt.title(f'Corrections {era} UL {wpTuple[0]}vsJets {wpTuple[1]}vsEle Tau{id_es} {channel}', loc='center', fontsize=14)
     # plt.tight_layout()

@@ -370,6 +370,11 @@ if __name__ == "__main__":
         era_lumi = "41.5"
     elif era == "2018":
         era_lumi = "59.7"
+    elif era == "2024":
+        era_lumi = "7.25"  # 2024C, as in the control and postfit plots
+    else:
+        raise ValueError(f"no luminosity known for era {era}")
+    energy = "13.6" if era == "2024" else "13"
 
     tex = ROOT.TLatex()
     tex.SetNDC()
@@ -379,7 +384,7 @@ if __name__ == "__main__":
     tex.SetTextSize(25)
     tex.SetTextFont(43)
     tex.DrawLatex(0.15, 0.955, dm_str)
-    tex.DrawLatex(0.65, 0.955, era_lumi+" fb^{-1} (13 TeV)")
+    tex.DrawLatex(0.65, 0.955, era_lumi+" fb^{-1} ("+energy+" TeV)")
     tex.SetTextFont(53)
     # tex.DrawLatex(0.40, 0.955, "Internal")
     for i in range(num_pois):
