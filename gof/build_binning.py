@@ -320,43 +320,44 @@ def main(args):
             raise Exception
     # We now calculate the binning for each category (dm bin) and save all to one yaml file.
     all_binnings = {}
+    # Datasets and units do not depend on the category (only the cut does): look them up once, not per category.
+    nominals = {}
+    nominals[era] = {}
+    nominals[era]["datasets"] = {}
+    nominals[era]["units"] = {}
+    logger.info("Processing era %s", era)
+    logger.info("Processing channel %s", channel)
+    logger.info("Friends: %s", friend_directories[channel])
+    if "," in args.variables[0]:
+        variables = args.variables[0].split(",")
+    else:
+        variables = args.variables
+    logger.info("Variables: %s", variables)
+    if "store" not in args.directory and "/ceph" in args.directory:
+        remote = False
+    else:
+        remote = True
+    nominals[era]["datasets"][channel] = get_nominal_datasets(
+        era,
+        channel,
+        friend_directories,
+        files,
+        args.directory,
+        args.tag,
+        xrootd=remote,
+    )
+    logger.info("Found %d datasets", len(nominals[era]["datasets"][channel]))
+    logger.info("Creating analysis units")
+    nominals[era]["units"][channel] = get_analysis_units(
+        channel,
+        era,
+        nominals[era]["datasets"][channel],
+        [set_dummy_categorization()],
+        args.wp_vsjet,
+        args.wp_vsele,
+        args.wp_vsmu,
+    )
     for dm_bin, cut in dm_cut.items():
-        nominals = {}
-        nominals[era] = {}
-        nominals[era]["datasets"] = {}
-        nominals[era]["units"] = {}
-        logger.info("Processing era %s", era)
-        logger.info("Processing channel %s", channel)
-        logger.info("Friends: %s", friend_directories[channel])
-        if "," in args.variables[0]:
-            variables = args.variables[0].split(",")
-        else:
-            variables = args.variables
-        logger.info("Variables: %s", variables)
-        if "store" not in args.directory and "/ceph" in args.directory:
-            remote = False
-        else:
-            remote = True
-        nominals[era]["datasets"][channel] = get_nominal_datasets(
-            era,
-            channel,
-            friend_directories,
-            files,
-            args.directory,
-            args.tag,
-            xrootd=remote,
-        )
-        logger.info("Found %d datasets", len(nominals[era]["datasets"][channel]))
-        logger.info("Creating analysis units")
-        nominals[era]["units"][channel] = get_analysis_units(
-            channel,
-            era,
-            nominals[era]["datasets"][channel],
-            [set_dummy_categorization()],
-            args.wp_vsjet,
-            args.wp_vsele,
-            args.wp_vsmu,
-        )
         data_selection = get_data_selection(
             "data",
             nominals[era]["units"][channel]["data"],
