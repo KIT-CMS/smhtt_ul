@@ -1,0 +1,50 @@
+# Tau ID + ES measurement on embedded samples, Run3 2024C (fourth iteration: ntuples rebuilt with the muon/selection weight uncertainties).
+# Run a stage with:   python3 tauid.py <stage> -c configs/2024C_fourth_try.yaml
+# All output paths are derived from these values in tau_id_es_measurement/pipeline/config.py.
+
+era: "2024"
+tag: Fourth_try_Run3_2024C          # names shapes, datacards, fits and plots
+bin_tag: Fourth_try_Run3_2024C      # selects config/gof_binning/binning_<era>_mt_<bin_tag>.yaml
+
+# CROWN production tag per channel (mt: signal region, mm: muon control region).
+ntupletag:
+  mt: tauid_2024C_mt_all_revised_rebuilt_uncertainties
+  mm: tauid_2024C_mm_all_revised_rebuilt_uncertainties
+
+storage:
+  redirector: root://cmsdcache-kit-disk.gridka.de/
+  # Inputs are borrowed from a colleague's production. Omit a key to use your own user name.
+  ntuple_user: skaiser
+  friends_user: skaiser
+
+# Sample database used to build the xsec friends (stage `xsec`).
+dataset_config: /work/skaiser/Embedding/Kingmaker_tauID/KingMaker/sample_database/nanoAOD_v15/datasets.json
+
+wp: {vsjet: Tight, vsele: VVLoose, vsmu: Tight}
+
+# Tau energy-scale shifts of the embedded sample in %, applied to mt only.
+es: {down: -20.0, up: 20.0, step: 1.0}
+
+# Fit categories (DM = tau decay mode, PT = tau pT range in GeV).
+categories:
+  - DM0
+  - DM1
+  - DM1011
+  - DM0_PT20_40
+  - DM1_PT20_40
+  - DM1011_PT20_40
+  - DM0_PT40_200
+  - DM1_PT40_200
+  - DM1011_PT40_200
+
+# Extra categories that are only plotted, never fitted. Inclusive = all decay modes (0, 1, 10, 11).
+plot_categories: [Inclusive]
+
+cmssw: /work/cwinter/embedding/setup_run3/CMSSW_16_0_0  # CMSSW_16_0_0 area with TauIDSFSimple; a relative name is looked up in the repo
+
+# Inputs of the correction library (stage `corrlib`): which fitted results to collect.
+# Each entry is one fit tag; every vsjet x vsele combination is looked up for it.
+corrlib:
+  vsjet: [Tight]
+  vsele: [VVLoose]
+  tags: [Fourth_try_Run3_2024C]

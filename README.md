@@ -58,6 +58,8 @@ For condor jobs the grid proxy must be on a shared file system: `$X509_USER_PROX
 
 A measurement is described by **one YAML file** in `configs/`. Every path is derived from it in
 `tau_id_es_measurement/pipeline/config.py`, so nothing has to be repeated on the command line.
+`configs/2024C_fourth_try.yaml` is the same measurement on the ntuples rebuilt with the muon and embedding-selection
+weight uncertainties (`*_rebuilt_uncertainties`); it needs its own `binning` run first.
 
 ```yaml
 # configs/2024C_third_try.yaml (excerpt)
