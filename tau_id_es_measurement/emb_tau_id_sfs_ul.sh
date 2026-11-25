@@ -337,7 +337,7 @@ if [[ $MODE == "DATACARD" ]]; then
         datacard_output=${datacard_output}
         fi
         
-        ${CMSSW_BASE}/bin/el9_amd64_gcc12/MorphingTauID2017 \
+        python3 "${CMSSW_BASE}/src/CombineHarvester/TauIDSFSimple/scripts/morphing_tauid.py" \
             --base_path=${PWD} \
             --input_folder_mt="output/shapes_synced/${NTUPLETAG}/${ERA}-${TAG}/${WP}/${WP_VSe}/${CHANNEL}/mt" \
             --input_folder_mm="output/shapes_synced/${NTUPLETAG}/${ERA}-${TAG}/${WP}/${WP_VSe}/${CHANNEL}/mm" \

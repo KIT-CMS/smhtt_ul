@@ -450,11 +450,15 @@ def TauES_TauID_histogram_booking(
         )
     elif channel == "mt" and args.special_analysis == "TauID_ES":
         logger.info("Booking TauID_ES")
+        es_variations = [variations.same_sign, variations.anti_iso_lt_no_ff]
+        if args.era == "2024" and not args.skip_systematic_variations:
+            es_variations.extend(variations.get_2024_emb_muon_variations()) #brauchen die ID,ISO,Trigger up and down histos
+            es_variations.extend(variations.get_2024_emb_selection_variations())# up/down selection histos 
         shape_utils.book_tauES_histograms(
             manager=unit_manager,
             additional_emb_procS=processes,
             datasets=datasets,
-            variations=[variations.same_sign, variations.anti_iso_lt_no_ff], #, variations.trigger_eff_mt_emb], via logN atm
+            variations=es_variations,
             enable_check=args.enable_booking_check,
         )
     else:
@@ -749,7 +753,10 @@ def main(args):
                         processes={process},
                         variations=syst,
                     )
-
+                _book_histogram(
+                    processes=embS,
+                    variations=variations.get_2024_emb_selection_variations(),
+                )
                 # Diese Gruppen entstehen aus Gewichtsformeln,
                 # nicht aus bereits gespeicherten Ntuple-Shifts.
                 _book_histogram(

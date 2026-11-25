@@ -282,7 +282,7 @@ def channel_selection(channel, era, special=None, vs_jet_wp="Tight", vs_ele_wp="
             
             return Selection(name="ee", cuts=cuts)
     
-    # Special selection for TauID measurement
+    # Special selection for TauID measurement ---- ganz wichtig Checkpoint !!!!!!!!!!!!!!, hier steht alles drin
     if special in ["TauID", "TauID_ES"]:
         assert channel in {"mt", "mm"}, "TauID measurement is only available for mt (with mm control region)"
         

@@ -1,0 +1,71 @@
+Myon-ID-, ISO- und Trigger-Shapes fuer CombineHarvester
+2024C, mt und mm; Third_try_Run3_2024C
+
+Nuisance-Basisnamen (ohne Up/Down):
+
+ID/ISO - mt und mm, MC und Embedding:
+CMS_eff_m_id_stat_2024
+CMS_eff_m_id_syst
+CMS_eff_m_iso_stat_2024
+CMS_eff_m_iso_syst
+
+Trigger - mt, nur MC:
+CMS_eff_m_trigger_stat_2024
+CMS_eff_m_trigger_syst
+
+Trigger - mt und mm, nur Embedding: haben da nur eine file 
+CMS_eff_m_trigger_emb_2024
+
+Was bedeuten die Namen?
+Ein ROOT-Pfad besteht aus einem Ordner und dem Namen des Histogramms.
+Der Schraegstrich / trennt beides. Beispiel: mt_DM0/W_CMS_eff_m_trigger_stat_2024Up
+
+Ordner: mt_DM0 = mt-Kanal, Kategorie mit Tau-Zerfallsmodus DM0.
+Prozess: W = der W+Jets-Beitrag in diesem Ordner.
+Basisname: CMS_eff_m_trigger_stat_2024 = Name der Unsicherheit.
+Richtung: Up = nach oben variiert; Down = nach unten variiert.
+
+
+Prozesse:
+mt-MC: ZTT, ZL, ZJ, TTT, TTL, TTJ, STT, STL, STJ, VVT, VVL, VVJ, W
+mm-MC: ZL, TTL, STL, VVL, W
+mt-Embedding: z.B. EMB_DM0_0.0 im Ordner mt_DM0
+mm-Embedding: MUEMB
+
+Vier konkrete Beispiele aus den vorhandenen SYNC-ROOT-Dateien:
+
+1. W+Jets in mt, statistische Triggerunsicherheit:
+   Ordner: mt_DM0
+   Prozess: W
+   Basisname fuer Christian: CMS_eff_m_trigger_stat_2024
+   Vollstaendige ROOT-Pfade der beiden Histogramme:
+   mt_DM0/W_CMS_eff_m_trigger_stat_2024Up
+   mt_DM0/W_CMS_eff_m_trigger_stat_2024Down
+
+2. Embedding in mt, Triggerunsicherheit:
+   Ordner: mt_DM0
+   Prozess: EMB_DM0_0.0
+   Basisname fuer Christian: CMS_eff_m_trigger_emb_2024
+   Vollstaendige ROOT-Pfade der beiden Histogramme:
+   mt_DM0/EMB_DM0_0.0_CMS_eff_m_trigger_emb_2024Up
+   mt_DM0/EMB_DM0_0.0_CMS_eff_m_trigger_emb_2024Down
+
+3. Embedding in mm, Triggerunsicherheit:
+   Ordner: mm_control_region
+   Prozess: MUEMB
+   Basisname fuer Christian: CMS_eff_m_trigger_emb_2024
+   Vollstaendige ROOT-Pfade der beiden Histogramme:
+   mm_control_region/MUEMB_CMS_eff_m_trigger_emb_2024Up
+   mm_control_region/MUEMB_CMS_eff_m_trigger_emb_2024Down
+
+4. DY in mm, Isolationsunsicherheit:
+   Ordner: mm_control_region
+   Prozess: ZL
+   Basisname fuer Christian: CMS_eff_m_iso_syst
+   Vollstaendige ROOT-Pfade der beiden Histogramme:
+   mm_control_region/ZL_CMS_eff_m_iso_systUp
+   mm_control_region/ZL_CMS_eff_m_iso_systDown
+   ZL ist hier der DY-Beitrag im mm-Kanal; es gibt dort keine Tau-Kandidaten.
+
+Die beiden MC-Trigger-Paare sind in mm aktuell nicht vorhanden.
+

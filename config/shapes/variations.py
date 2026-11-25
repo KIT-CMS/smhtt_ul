@@ -59,7 +59,42 @@ def get_2024_mt_variations(quantities_per_vars):
         result.append(ReplaceVariable(histogram_name, native_name))
 
     return result
+def get_2024_emb_selection_variations():
+    """Vollständiges Selektionsgewicht durch seine Up/Down-Variante ersetzen."""
+    return [
+        ReplaceWeight(
+            f"CMS_eff_m_emb_selection_{source}_2024{direction}", #Der neue Branch enthält bereits das vollständige variierte Selektionsgewicht. Deshalb ersetzt er das gesamte alte Produkt
+            "emb_selection_weight",
+            Weight(
+                f"emb_selection_wgt_{source}{direction}",
+                "emb_selection_weight",
+            ),
+        )
+        for source in ("stat", "syst")
+        for direction in SHIFT_DIRECTIONS
+    ]
 
+
+def get_2024_emb_muon_variations():
+    """Myon-ID/Iso/Trigger-Variationen für die Embedding-ES-Scanpunkte."""
+    settings = (
+        ("CMS_eff_m_id_stat_2024", "idweight", "id_wgt_mu_1_stat"),
+        ("CMS_eff_m_id_syst", "idweight", "id_wgt_mu_1_syst"),
+        ("CMS_eff_m_iso_stat_2024", "isoweight", "iso_wgt_mu_1_stat"),
+        ("CMS_eff_m_iso_syst", "isoweight", "iso_wgt_mu_1_syst"),
+        ("CMS_eff_m_trigger_stat_emb_2024", "trgweight", "trg_wgt_single_mu24_stat"),
+        ("CMS_eff_m_trigger_syst_emb_2024", "trgweight", "trg_wgt_single_mu24_syst"),
+    )
+
+    return [
+        ReplaceWeight(
+            f"{name}{direction}",
+            weight_name,
+            Weight(f"{branch}{direction}", weight_name),
+        )
+        for name, weight_name, branch in settings
+        for direction in SHIFT_DIRECTIONS
+    ]
 FF_OPTIONS = {
     "fake_factor": {
         "lt": "fake_factor_2",

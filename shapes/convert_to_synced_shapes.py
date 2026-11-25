@@ -9,6 +9,17 @@ import ROOT
 
 logger = logging.getLogger("")
 
+EMB_MUON_SHAPES_2024 = { # Neu für 2024 !!!
+    f"{source}{direction}": f"{target}{direction}"
+    for source, target in (
+        ("CMS_eff_m_id_stat_2024", "CMS_eff_m_id_stat_emb_2024"),
+        ("CMS_eff_m_id_syst", "CMS_eff_m_id_syst_emb"),
+        ("CMS_eff_m_iso_stat_2024", "CMS_eff_m_iso_stat_emb_2024"),
+        ("CMS_eff_m_iso_syst", "CMS_eff_m_iso_syst_emb"),
+    )
+    for direction in ("Up", "Down")
+}
+
 _process_map = {
     "ZTT": "DY-ZTT",
     "ZL": "DY-ZL",
@@ -347,7 +358,12 @@ def main(args):
         elif category == "control_region":
             if "EMB" in process:
                 process  = "EMB"
-
+        if args.era == "2024" and (
+            process == "EMB" or process.startswith("EMB_")
+        ):
+            variation = EMB_MUON_SHAPES_2024.get(
+                variation, variation
+            )
         name_output = process
         # rename signal processes from ggH to ggH_htt
         if process in ["ggH125", "qqH125", "WH125", "ZH125", "ttH125"]:
