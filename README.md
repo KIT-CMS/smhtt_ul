@@ -68,6 +68,7 @@ tag: Third_try_Run3_2024C            # names shapes, datacards, fits and plots
 bin_tag: Third_try_Run3_2024C        # config/gof_binning/binning_2024_mt_<bin_tag>.yaml
 ntupletag: {mt: tauid_2024C_mt_all_revised_v3, mm: tauid_2024C_mm_all_revised_v3}
 storage: {ntuple_user: skaiser, friends_user: skaiser}   # omit to use your own dCache area
+output_dir: ""                                            # output/, log/, combine_logs/ (empty = repo)
 wp: {vsjet: Tight, vsele: VVLoose, vsmu: Tight}
 es: {down: -20.0, up: 20.0, step: 1.0}                    # tau ES scan points in % (mt only)
 categories: [DM0, DM1, DM1011, DM0_PT20_40, …]            # fit categories

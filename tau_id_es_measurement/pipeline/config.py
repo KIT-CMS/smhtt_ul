@@ -33,6 +33,7 @@ class Config:
     dataset_config: str = ""
     cmssw: str = "CMSSW_16_0_0"
     corrlib: dict = field(default_factory=dict)
+    output_dir: str = ""  # root of output/, log/ and combine_logs/; empty = the repo, relative = inside the repo
 
     @classmethod
     def load(cls, path: str | Path) -> "Config":
@@ -79,25 +80,29 @@ class Config:
         down, up = (self.es["down"], self.es["up"]) if ch == "mt" else (0.0, 0.0)
         return ["--es-down", down, "--es-up", up, "--tes_precision", self.es["step"]]
 
-    # ---- local outputs ----
+    # ---- local outputs (under output_dir, so the inputs can stay in someone else's area) ----
+    @property
+    def out(self) -> Path:
+        return REPO / Path(self.output_dir).expanduser()  # an absolute output_dir replaces REPO
+
     def _wp_dirs(self) -> Path:
         return Path(self.wp["vsjet"]) / self.wp["vsele"]
 
     def shapes_file(self, ch: str) -> Path:
-        return REPO / "output/shapes" / self.ntupletag[ch] / f"{self.era}-{self.tag}" / self._wp_dirs() / ch / f"{VARIABLE}.root"
+        return self.out / "output/shapes" / self.ntupletag[ch] / f"{self.era}-{self.tag}" / self._wp_dirs() / ch / f"{VARIABLE}.root"
 
     def synced_dir(self, ch: str) -> Path:
-        return REPO / "output/shapes_synced" / self.ntupletag[ch] / f"{self.era}-{self.tag}" / self._wp_dirs() / ch
+        return self.out / "output/shapes_synced" / self.ntupletag[ch] / f"{self.era}-{self.tag}" / self._wp_dirs() / ch
 
     def synced_file(self, ch: str) -> Path:
         return self.synced_dir(ch) / f"htt_{ch}.inputs-sm-Run{self.era}{SYNC_POSTFIX}.root"
 
     def condor_dir(self, ch: str) -> Path:
-        return REPO / "output/condor_shapes" / f"{self.era}-{ch}-{self.tag}"
+        return self.out / "output/condor_shapes" / f"{self.era}-{ch}-{self.tag}"
 
     def datacard_root(self, tag: str | None = None, wp: tuple[str, str] | None = None) -> Path:
         vsjet, vsele = wp or (self.wp["vsjet"], self.wp["vsele"])
-        return REPO / "output/datacards" / (tag or self.tag) / self.era / vsjet / vsele
+        return self.out / "output/datacards" / (tag or self.tag) / self.era / vsjet / vsele
 
     def datacard_dir(self, cat: str, tag: str | None = None, wp: tuple[str, str] | None = None) -> Path:
         return self.datacard_root(tag, wp) / f"htt_mt_{cat}"
@@ -118,7 +123,7 @@ class Config:
 
     def combine_log(self, cat: str) -> Path:
         """combine_logger.out of the measurement fit."""
-        return REPO / "combine_logs" / f"combine_logger_{self.tag}_{cat}.log"
+        return self.out / "combine_logs" / f"combine_logger_{self.tag}_{cat}.log"
 
     def corrlib_dir(self) -> Path:
         """Output of the correctionlib JSON (tracked in git: the deliverable)."""
@@ -126,10 +131,10 @@ class Config:
 
     def sf_plot_dir(self) -> Path:
         """SF summary plots; create_correctionlib.py adds <vsjet>/<vsele> itself, as it covers several WPs."""
-        return REPO / "output/plots" / self.tag / "sfs"
+        return self.out / "output/plots" / self.tag / "sfs"
 
     def plot_dir(self, kind: str) -> Path:
-        return REPO / "output/plots" / self.tag / kind / self._wp_dirs()
+        return self.out / "output/plots" / self.tag / kind / self._wp_dirs()
 
     def log_dir(self, stage: str) -> Path:
-        return REPO / "log" / stage / self.tag
+        return self.out / "log" / stage / self.tag

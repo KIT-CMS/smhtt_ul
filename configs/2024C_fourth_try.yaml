@@ -13,9 +13,13 @@ ntupletag:
 
 storage:
   redirector: root://cmsdcache-kit-disk.gridka.de/
-  # Inputs are borrowed from a colleague's production. Omit a key to use your own user name.
+  # Inputs (read only) are borrowed from a colleague's production. Omit a key to use your own user name.
+  # Stage `xsec` writes the friends to friends_user's area, so only run it with your own user there.
   ntuple_user: skaiser
   friends_user: skaiser
+
+# Where output/, log/ and combine_logs/ are written; empty = this repo. Independent of the input users above.
+output_dir: ""
 
 # Sample database used to build the xsec friends (stage `xsec`).
 dataset_config: /work/skaiser/Embedding/Kingmaker_tauID/KingMaker/sample_database/nanoAOD_v15/datasets.json

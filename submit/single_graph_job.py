@@ -63,9 +63,9 @@ def main(args):
     else:
         logger.info(graphs[int(args.graph_number)])
     if args.output is None:
+        # <graph>.pkl -> <graph>/<graph>-<n>.root, i.e. into the condor_dir the driver expects (also outside the repo)
         output_file = os.path.join(
-            "output/condor_shapes",
-            os.path.basename(args.input).replace(".pkl", ""),
+            args.input.replace(".pkl", ""),
             "{}-{}.root".format(
                 os.path.basename(args.input.replace(".pkl", "")),
                 args.graph_number.replace("-", "_"),

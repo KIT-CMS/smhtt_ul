@@ -71,7 +71,7 @@ def _graph_file(cfg: Config, ch: str) -> Path:
 
 
 def _jdl(cfg: Config, ch: str, proxy: Path, multicore: bool) -> str:
-    job_log = REPO / "log/condor" / cfg.condor_dir(ch).name
+    job_log = cfg.out / "log/condor" / cfg.condor_dir(ch).name
     prefix = "multicore." if multicore else ""
     args_file = cfg.condor_dir(ch) / ("arguments_multicore.txt" if multicore else "arguments.txt")
     # arguments.txt lines: "<workdir> <graph number> <graph file>"; multicore adds the thread count before the file.
@@ -103,7 +103,7 @@ def condor_submit(cfg: Config, channels: list[str]) -> None:
     for ch in channels:
         cdir = cfg.condor_dir(ch)
         mkdir(cdir)
-        mkdir(REPO / "log/condor" / cdir.name)
+        mkdir(cfg.out / "log/condor" / cdir.name)
         graph = _graph_file(cfg, ch)
         # The producer names the pickle analysis_unit_graphs-<era>-<ch>.pkl inside --graph-dir.
         run([*_produce_args(cfg, ch), "--optimization-level", 1, "--output-file", "dummy.root",
