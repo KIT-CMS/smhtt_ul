@@ -21,6 +21,18 @@ from shapes.es_shifts import es_points, es_sample_name, es_value_string
 
 logger = logging.getLogger("")
 
+# 2024: muon ID/iso shifts of the embedded samples get their own nuisance names (decorrelated from MC)
+EMB_MUON_SHAPES_2024 = {
+    f"{source}{direction}": f"{target}{direction}"
+    for source, target in (
+        ("CMS_eff_m_id_stat_2024", "CMS_eff_m_id_stat_emb_2024"),
+        ("CMS_eff_m_id_syst", "CMS_eff_m_id_syst_emb"),
+        ("CMS_eff_m_iso_stat_2024", "CMS_eff_m_iso_stat_emb_2024"),
+        ("CMS_eff_m_iso_syst", "CMS_eff_m_iso_syst_emb"),
+    )
+    for direction in ("Up", "Down")
+}
+
 # process part of the shapes key -> combine process name
 _PROCESS_MAP = {
     "DY-ZTT": "ZTT", "DY-ZL": "ZL", "DY-ZJ": "ZJ",
@@ -73,6 +85,8 @@ def output_name(key: str, es_values: dict, era: str):
         process = _PROCESS_MAP.get(process, process)
         if process == "EMB" and category != "control_region":
             process = f"EMB_{category}_0.0"
+    if era == "2024" and process.startswith("EMB"):
+        variation = EMB_MUON_SHAPES_2024.get(variation, variation)
     name = process if "Nominal" in variation else f"{process}_{variation}"
     name = name.replace("Era", f"Run{era}").replace("Channel", channel)
     if category == "control_region":  # embedded muons of the mm control region are a separate process

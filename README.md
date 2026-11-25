@@ -255,6 +255,7 @@ Format: **`<dataset>#<channel>-<process selections>-<category>#<variation>#<vari
 | `DY#mt-DY-ZL-DM0#Nominal` | `ZL` (`DY-ZTT→ZTT`, `TT-TTL→TTL`, `VV-VVJ→VVJ`, …) |
 | `QCD#mt-QCD-DM0#Nominal` | `QCD` (the `QCDMC` variant is not copied) |
 | `…#<shift>Up` | `<process>_<shift>Up` |
+| `EMB…#CMS_eff_m_id_stat_2024Up` (also `id_syst`, `iso_*`) | `EMB_DM0_0.0_CMS_eff_m_id_stat_emb_2024Up`: embedded muon ID/iso are decorrelated from MC |
 | `…#same_sign`, `…#anti_iso` | not copied (only inputs of the estimates) |
 | `EMB#mm-Embedded-control_region#Nominal` | `mm_control_region/MUEMB` |
 

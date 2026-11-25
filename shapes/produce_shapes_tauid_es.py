@@ -145,12 +145,15 @@ def main(args):
     # ---- nominal shapes + the same-sign / anti-isolated regions needed by the QCD estimate
     if channel == "mt":
         control_regions = [variations.same_sign, variations.anti_iso_lt_no_ff]
-        shape_utils.book_tauES_histograms(unit_manager, es_samples, units, control_regions)
+        es_variations = list(control_regions)
+        if not args.skip_systematic_variations:  # the ES samples have no stored shifts, so the EMB weight shifts are booked as weights
+            es_variations += variations.get_2024_emb_muon_variations() + variations.get_2024_emb_selection_variations()
+        shape_utils.book_tauES_histograms(unit_manager, es_samples, units, es_variations)
         book(processes=embedded | {"data"} | true_taus | lepton_fakes | jet_fakes, variations=control_regions)
     else:
         book(processes={"data"} | simulated | embedded, variations=[variations.same_sign])
 
-    # ---- systematic variations: the shifts stored in the 2024 ntuples, plus weight-based top-pT and jet->tau fake rate
+    # ---- systematic variations: the shifts stored in the 2024 ntuples, plus weight-based EMB selection, top-pT and jet->tau fake rate
     if not args.skip_systematic_variations:
         for process in sorted(simulated | embedded):
             if not units[process]:
@@ -158,6 +161,7 @@ def main(args):
             syst = variations.get_2024_mt_variations(units[process][0].dataset.quantities_per_vars)
             logger.info(f"{era}: {process}: {len(syst)} variations from the ntuples")
             book(processes={process}, variations=syst)
+        book(processes=embedded, variations=variations.get_2024_emb_selection_variations())
         book(processes={"ttt", "ttl", "ttj"} & simulated, variations=variations.top_pt)
         book(processes=jet_fakes, variations=variations.jet_to_tau_fake)
 
