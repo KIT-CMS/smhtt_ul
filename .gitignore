@@ -142,3 +142,6 @@ dmypy.json
 
 # Log files
 *.out
+# Local agent instructions (not part of the repo)
+AGENTS.md
+CLAUDE.md
