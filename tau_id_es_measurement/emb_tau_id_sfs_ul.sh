@@ -328,6 +328,8 @@ fi
 
 
 if [[ $MODE == "DATACARD" ]]; then
+    NTUPLETAG_MT="tauid_2024C_mt_all_revised_rebuilt_uncertainties"
+    NTUPLETAG_MM="tauid_2024C_mm_all_revised_rebuilt_uncertainties"
     source utils/setup_cmssw_tauid.sh
     # all_categories=("DM1")
     for cat in "${all_categories[@]}"
@@ -339,9 +341,8 @@ if [[ $MODE == "DATACARD" ]]; then
         
         python3 "${CMSSW_BASE}/src/CombineHarvester/TauIDSFSimple/scripts/morphing_tauid.py" \
             --base_path=${PWD} \
-            --input_folder_mt="output/shapes_synced/${NTUPLETAG}/${ERA}-${TAG}/${WP}/${WP_VSe}/${CHANNEL}/mt" \
-            --input_folder_mm="output/shapes_synced/${NTUPLETAG}/${ERA}-${TAG}/${WP}/${WP_VSe}/${CHANNEL}/mm" \
-            --real_data=true \
+            --input_folder_mt="output/shapes_synced/${NTUPLETAG_MT}/${ERA}-${TAG}/${WP}/${WP_VSe}/mt" \
+            --input_folder_mm="output/shapes_synced/${NTUPLETAG_MM}/${ERA}-${TAG}/${WP}/${WP_VSe}/mm" \
             --classic_bbb=false \
             --binomial_bbb=false \
             --jetfakes=0 \
@@ -350,14 +351,14 @@ if [[ $MODE == "DATACARD" ]]; then
             --postfix=${POSTFIX} \
             --use_control_region=true \
             --auto_rebin=false \
-            --rebin_categories=false \
             --manual_rebin_for_yields=false \
+            --real_data=true \
             --categories=${cat} \
             --era=${ERA} \
             --tes_precision=${TES_precision} \
             --es_min=${ES_down} \
             --es_max=${ES_up} \
-            --output=${datacard_output} 
+            --output_folder="${datacard_output}" 
         
         # Add rate parameter for DY inclusive scaling:
         for file_mt in output/${datacard_output}/htt_mt_${cat}/htt_mt_*.txt; do
