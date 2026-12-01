@@ -438,10 +438,10 @@ if [[ $MODE == "SCAN_2D" ]]; then
                 max_id=2.89
                 min_es=-19.9
                 max_es=19.9
-                points_2D=289
-                points_1D=17
-                # points_2D=961
-                # points_1D=31
+                #points_2D=289
+                #points_1D=17
+                points_2D=961
+                points_1D=31
                 threads=8
             fi
 
@@ -626,7 +626,8 @@ if [[ $MODE == "MULTIFIT_SEP" ]]; then
             --setParameters ES_${cat}=${cent_es_sep},r_EMB_${cat}=${cent_id_sep} \
             --setParameterRanges r_EMB_${cat}=${min_id_sep},${max_id_sep}:ES_${cat}=${min_es_sep},${max_es_sep} \
             --robustFit=1 --setRobustFitAlgo=Minuit2 --X-rtd FITTER_NEW_CROSSING_ALGO --X-rtd FITTER_NEVER_GIVE_UP \
-            --cminFallbackAlgo Minuit2,Migrad,0:0.001,Minuit2,Migrad,0:0.01 --cminPreScan \
+            --cminFallbackAlgo Minuit2,Migrad,0:0.001 \
+            --cminFallbackAlgo Minuit2,Migrad,0:0.01 --cminPreScan \
             --redefineSignalPOIs r_EMB_${cat},ES_${cat} --floatOtherPOIs=1 --algo singles -m ${mH} \
             --saveWorkspace --saveFitResult --verbose=2 --cminDefaultMinimizerStrategy=1
             #--robustHesse 1
@@ -669,7 +670,7 @@ fi
 
 if [[ $MODE == "POSTFIT_SINGLES_SHAPES" ]]; then
     source utils/setup_cmssw_tauid.sh
-    all_categories=("DM1")
+    #all_categories=("DM1")
     for cat in "${all_categories[@]}"
     do
         if [[ " ${all_categories[@]} " =~ " $cat " ]]; then
@@ -811,7 +812,8 @@ if [[ $MODE == "PLOT_MULTIPOSTFIT_SEP" ]]; then
         source utils/setup_shapes.sh ${CHANNEL} ${ERA} ${NTUPLETAG} ${TAG} ${MODE} ${WP} ${WP_VSe}
         # all_categories=("DM1011" "DM1011_PT20_40" "DM1011_PT40_200" "DM1_PT20_40")
         # ("DM0_PT40_200" "DM1011_PT40_200")
-        all_categories=("DM1")
+        #all_categories=("DM1")
+        all_categories=("DM0")
         for cat in "${all_categories[@]}"
         do
             (

@@ -210,10 +210,10 @@ def main(args):
 
     split_dict = {c: split_value for c in ["et", "mt", "tt", "em", "mm"]}
 
-    AN_dict ={
-    "jetFData": ["QCD"],
-    "jetFMC": ["VVJ", "TTJ", "ZJ", "W"],
-    "lepF": ["VVL", "TTL", "ZL"]
+    AN_dict = { # mehr hinzufügen
+        "jetFData": ["QCD"],
+        "jetFMC": ["VVJ", "TTJ", "STJ", "ZJ", "W"],
+        "lepF": ["VVL", "TTL", "STL", "ZL"],
     }
     
     bkg_processes = ["VVL", "TTL", "ZL", "jetFakes", "EMB"]
@@ -247,6 +247,8 @@ def main(args):
         era = "Run2017"
     elif "2018" in args.era:
         era = "Run2018"
+    elif "2024" in args.era:
+        era = "Run2024"
     else:
         logger.critical("Era {} is not implemented.".format(args.era))
         raise Exception
@@ -279,10 +281,21 @@ def main(args):
             else:
                 bkg_processes = ["VVL", "W", "TTL", "ZL", "QCD", "ZTT"]
         elif channel == "mm":
-            bkg_processes = ["W", "QCD", "MUEMB"]
+            bkg_processes = ["W", "QCD", "VVL", "TTL", "MUEMB"]
         else:
-            # bkg_processes = ["QCD", "VVJ", "VVL", "W", "TTJ", "TTL", "ZJ", "ZL", f"EMB_{category_dict[category]}"]
-            bkg_processes = ["QCD", "VVJ", "TTJ", "ZJ", "W", "VVL", "TTL", "ZL", f"EMB_{category_dict[category]}"]
+            bkg_processes = [
+                    "QCD",
+                    "VVJ",
+                    "TTJ",
+                    "STJ",
+                    "ZJ",
+                    "W",
+                    "VVL",
+                    "TTL",
+                    "STL",
+                    "ZL",
+                    f"EMB_{category_dict[category]}",
+                ]
         legend_bkg_processes = copy.deepcopy(bkg_processes)
         legend_bkg_processes.reverse()
         # create plot
@@ -534,6 +547,8 @@ def main(args):
             plot.DrawLumi("41.5 fb^{-1} (2017, 13 TeV)", textsize=0.5)
         elif "2018" in args.era:
             plot.DrawLumi("59.8 fb^{-1} (2018, 13 TeV)", textsize=0.5)
+        elif "2024" in args.era:
+            plot.DrawLumi("7.25 fb^{-1} (2024C, 13.6 TeV)", textsize=0.5)
         elif "all" in args.era:
             plot.DrawLumi(
                 "(35.9 + 41.5 + 59.7) fb^{-1} (2016+2017+2018, 13 TeV)",
